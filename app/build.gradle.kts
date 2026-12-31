@@ -15,9 +15,21 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        create("release") {
+            val keystorePath = System.getenv("APKEXTRACTOR_KEYSTORE")
+            if (!keystorePath.isNullOrBlank()) {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("APKEXTRACTOR_KS_PASS")
+                keyAlias = System.getenv("APKEXTRACTOR_KEY_ALIAS") ?: "apkextractor"
+                keyPassword = System.getenv("APKEXTRACTOR_KS_PASS")
+            }
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
         }
     }
     compileOptions {
