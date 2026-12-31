@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_hint">Search apps</string>
+    <string name="show_system">Show system apps</string>
+    <string name="sort">Sort</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_size">Size</string>
+    <string name="sort_installed">Install date</string>
+    <string name="sort_updated">Update date</string>
+    <string name="action_save">Save to Downloads</string>
+    <string name="action_share">Share</string>
+    <string name="action_select_all">Select all</string>
+    <string name="selected_count">%1$d selected</string>
+    <string name="app_info">v%1$s · %2$.1f MB</string>
+    <string name="app_info_split">v%1$s · %2$.1f MB · %3$d splits</string>
+    <string name="exporting">Working: %1$s (%2$d/%3$d)</string>
+    <string name="saved_one">Saved: Download/ApkExtractor/%1$s</string>
+    <string name="saved_many">%1$d saved to Download/ApkExtractor/</string>
+    <string name="error">Error: %1$s</string>
+    <string name="share_title">Share APK</string>
+    <string name="empty">No apps to show</string>
+    <string name="busy">Another operation is in progress</string>
+</resources>
