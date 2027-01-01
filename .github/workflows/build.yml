@@ -22,7 +22,7 @@ jobs:
       - name: Install Android SDK
         run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Run tests, lint and build debug APK
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
+        run: bash ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
 
   release:
     needs: verify
@@ -51,7 +51,7 @@ jobs:
         env:
           APKEXTRACTOR_KEYSTORE: ${{ runner.temp }}/apkextractor-release.p12
           APKEXTRACTOR_KS_PASS: ${{ secrets.APKEXTRACTOR_KS_PASS }}
-        run: ./gradlew --no-daemon assembleRelease
+        run: bash ./gradlew --no-daemon assembleRelease
       - name: Remove signing keystore
         if: always()
         run: rm -f -- "$RUNNER_TEMP/apkextractor-release.p12"
