@@ -1,6 +1,8 @@
 package com.example.apkextractor
 
+import android.content.ClipData
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
@@ -8,11 +10,15 @@ import android.view.View
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.view.ActionMode
 import androidx.appcompat.widget.SearchView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -29,7 +35,18 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+        setSupportActionBar(findViewById(R.id.toolbar))
+        val root = findViewById<View>(R.id.appRoot)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime(),
+            )
+            view.updatePadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
 
         adapter = AppAdapter(
             context = this,
@@ -74,6 +91,11 @@ class MainActivity : AppCompatActivity() {
                 launch { vm.events.collect { handleEvent(it) } }
             }
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        vm.refreshApps()
     }
 
     private fun onSelectionChanged(selection: Set<String>) {
@@ -173,17 +195,31 @@ class MainActivity : AppCompatActivity() {
         when (event) {
             is Event.Message ->
                 Toast.makeText(this, getString(event.resId, *event.args.toTypedArray()), Toast.LENGTH_LONG).show()
-            is Event.Share -> {
-                val intent = if (event.uris.size == 1) {
-                    Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, event.uris[0])
-                } else {
-                    Intent(Intent.ACTION_SEND_MULTIPLE)
-                        .putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(event.uris))
+            is Event.Share -> share(event.uris)
+            is Event.ExportFailures -> {
+                val summary = getString(R.string.export_summary, event.completed, event.details.size)
+                val dialog = AlertDialog.Builder(this)
+                    .setMessage("$summary\n\n${event.details.joinToString("\n")}")
+                    .setNegativeButton(android.R.string.ok, null)
+                if (event.uris.isNotEmpty()) {
+                    dialog.setPositiveButton(R.string.share_successful) { _, _ -> share(event.uris) }
                 }
-                intent.type = "application/octet-stream"
-                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                startActivity(Intent.createChooser(intent, getString(R.string.share_title)))
+                dialog.show()
             }
         }
+    }
+
+    private fun share(uris: List<Uri>) {
+        val intent = if (uris.size == 1) {
+            Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris.first())
+        } else {
+            Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(uris))
+        }
+        intent.clipData = ClipData.newRawUri(null, uris.first()).apply {
+            uris.drop(1).forEach { addItem(ClipData.Item(it)) }
+        }
+        intent.type = "application/octet-stream"
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        startActivity(Intent.createChooser(intent, getString(R.string.share_title)))
     }
 }

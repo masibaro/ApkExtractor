@@ -17,6 +17,10 @@
     <string name="exporting">처리 중: %1$s (%2$d/%3$d)</string>
     <string name="saved_one">저장됨: Download/ApkExtractor/%1$s</string>
     <string name="saved_many">%1$d개 저장됨: Download/ApkExtractor/</string>
+    <string name="saved_name_unknown">Download/ApkExtractor/에 저장했지만 표시 이름을 확인하지 못했습니다.</string>
+    <string name="export_summary">%1$d개 완료, %2$d개 실패</string>
+    <string name="share_successful">완료된 파일 공유</string>
+    <string name="app_unavailable">설치 정보를 찾지 못했습니다. 앱이 삭제되었거나 업데이트 중일 수 있습니다.</string>
     <string name="error">오류: %1$s</string>
     <string name="share_title">APK 공유</string>
     <string name="empty">표시할 앱이 없습니다</string>
